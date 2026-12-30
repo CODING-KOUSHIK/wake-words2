@@ -154,16 +154,20 @@
     }
     input:focus, select:focus { border-color: var(--accent); }
 
-    .zip-box {
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px dashed var(--accent);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.82rem;
+    .name-row {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-refresh {
+      width: auto;
+      padding: 0 14px;
+      background: var(--surface-light);
       color: var(--accent);
-      word-break: break-all;
-      margin-top: 8px;
-      font-weight: 600;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      flex-shrink: 0;
     }
 
     /* Buttons */
@@ -345,6 +349,59 @@
     .dot.active { border-color: var(--accent); color: var(--accent); }
     .dot.done { background: rgba(16, 185, 129, 0.2); border-color: var(--primary); color: var(--primary); }
 
+    /* Professional Upload Screen */
+    .upload-panel {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin: 14px 0;
+    }
+    .upload-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      font-size: 0.8rem;
+      margin-bottom: 12px;
+    }
+    .summary-item {
+      background: var(--surface);
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .summary-item span {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+    .summary-item strong {
+      color: var(--text);
+      font-size: 0.82rem;
+      word-break: break-word;
+    }
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 4px solid rgba(56, 189, 248, 0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 10px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .status-badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+    .status-success { background: rgba(16, 185, 129, 0.18); color: var(--primary); }
+    .status-error { background: rgba(239, 68, 68, 0.18); color: var(--danger); }
+    .status-loading { background: rgba(56, 189, 248, 0.18); color: var(--accent); }
+
     .hidden { display: none !important; }
 
     /* Footer */
@@ -378,36 +435,50 @@
   </header>
 
   <main>
-    <!-- STEP 1: USER DETAILS -->
+    <!-- STEP 1: SIGN UP / USER DETAILS -->
     <section id="step1" class="card">
       <span class="step-badge">Step 1 of 3</span>
       <h2>Contributor Details</h2>
-      <p class="desc">আপনার সঠিক তথ্য দিন। এটি দিয়ে অটোমেটিক সঠিক ZIP ফাইলের নাম তৈরি হবে।</p>
+      <p class="desc">আপনার সঠিক তথ্য দিন এবং রেকর্ডিং শুরু করুন।</p>
+
+      <div class="field">
+        <label for="uCountry">Country (দেশ)</label>
+        <select id="uCountry" onchange="assignRandomNameForCountry()">
+          <option value="Australia">Australia</option>
+          <option value="Canada">Canada</option>
+          <option value="New Zealand">New Zealand</option>
+          <option value="USA">USA</option>
+          <option value="England">England</option>
+          <option value="Sweden">Sweden</option>
+        </select>
+      </div>
 
       <div class="field">
         <label for="uName">Full Name (নাম)</label>
-        <input id="uName" type="text" placeholder="e.g. Aria" oninput="updateZipPreview()" />
+        <div class="name-row">
+          <input id="uName" type="text" placeholder="Auto-assigned name" />
+          <button type="button" class="btn-refresh" title="Get another unique name" onclick="assignRandomNameForCountry()">🔄</button>
+        </div>
       </div>
+
       <div class="field">
         <label for="uAge">Age (বয়স)</label>
-        <input id="uAge" type="number" min="5" max="100" placeholder="e.g. 23" oninput="updateZipPreview()" />
+        <input id="uAge" type="number" min="5" max="100" placeholder="e.g. 23" />
       </div>
+
       <div class="field">
         <label for="uGender">Gender (লিঙ্গ)</label>
-        <select id="uGender" onchange="updateZipPreview()">
+        <select id="uGender">
           <option value="">Select gender / নির্বাচন করুন</option>
           <option value="Female">Female</option>
           <option value="Male">Male</option>
           <option value="Other">Other</option>
         </select>
       </div>
-      <div class="field">
-        <label for="uCountry">Country (দেশ)</label>
-        <input id="uCountry" type="text" placeholder="e.g. India" oninput="updateZipPreview()" />
-      </div>
 
-      <div class="zip-box" id="zipPreview">
-        ZIP: Name,Age,Gender,Country.zip
+      <div class="field">
+        <label for="uWhatsapp">WhatsApp Number (হোয়াটসঅ্যাপ নম্বর)</label>
+        <input id="uWhatsapp" type="tel" placeholder="e.g. +91 9876543210" />
       </div>
 
       <button class="btn btn-primary" style="margin-top:14px;" onclick="goToStudio()">
@@ -461,22 +532,44 @@
       </div>
 
       <button id="finishBtn" class="btn btn-primary hidden" onclick="showStep(3)">
-        All 38 Done! Proceed to Download ZIP →
+        All 38 Done! Proceed to Submit →
       </button>
     </section>
 
-    <!-- STEP 3: DOWNLOAD ZIP -->
+    <!-- STEP 3: PROFESSIONAL UPLOAD SCREEN -->
     <section id="step3" class="card hidden">
       <span class="step-badge">Step 3 of 3</span>
-      <h2>Ready to Download! 🎉</h2>
-      <p class="desc">সব ৩৮টি ক্লিপ 48 kHz mono WAV ফরম্যাটে ১০টি ফোল্ডারে সাজানো হয়েছে। নিচের বাটনে ক্লিক করে ZIP ফাইলটি ডাউনলোড করুন।</p>
+      <h2>Submit Recordings</h2>
+      <p class="desc">সব ৩৮টি ক্লিপ 48 kHz mono WAV ফরম্যাটে ১০টি ফোল্ডারে প্রস্তুত। নিচের বাটনে ক্লিক করে সরাসরি সার্ভারে আপলোড করুন।</p>
 
-      <div class="zip-box" id="finalZipName" style="margin-bottom:14px;"></div>
+      <div class="upload-panel">
+        <div class="upload-summary">
+          <div class="summary-item"><span>Name</span><strong id="sumName">-</strong></div>
+          <div class="summary-item"><span>Country</span><strong id="sumCountry">-</strong></div>
+          <div class="summary-item"><span>Age / Gender</span><strong id="sumMeta">-</strong></div>
+          <div class="summary-item"><span>WhatsApp</span><strong id="sumWa">-</strong></div>
+        </div>
 
-      <button class="btn btn-primary" id="downloadZipBtn" onclick="generateAndDownloadZip()">
-        ⬇️ Download ZIP File
+        <div id="uploadProgressArea" class="hidden" style="text-align:center; padding-top:8px;">
+          <div id="uploadSpinner" class="spinner"></div>
+          <div class="prog-header">
+            <span id="uploadStepText">Initializing...</span>
+            <span id="uploadPercentText">0%</span>
+          </div>
+          <div class="prog-track">
+            <div class="prog-fill" id="uploadProgFill"></div>
+          </div>
+          <div id="uploadStatusBadge" class="status-badge status-loading">Preparing package</div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="uploadDriveBtn" onclick="uploadAndSaveZip()">
+        ☁️ Upload & Submit Now
       </button>
-      <p id="zipStatus" style="text-align:center; font-size:0.82rem; color:var(--muted); margin-top:10px;"></p>
+
+      <button class="btn btn-secondary" style="margin-top:8px;" id="downloadZipBtn" onclick="generateAndDownloadZip()">
+        ⬇️ Save Backup ZIP to Device
+      </button>
 
       <button class="btn btn-secondary" style="margin-top:8px;" onclick="showStep(2)">
         ← Back to Recordings
@@ -490,6 +583,100 @@
   </footer>
 
   <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxSsLHl77GehEAuaif4Z58eFWQxnCU4abPA0vQGCiADcFmfyR2UPkvgfo1c-Amk93kMiQ/exec';
+
+    // 100 unique names for each of the 6 countries
+    const COUNTRY_NAMES = {
+      "Australia": [
+        "Liam", "Noah", "Oliver", "Jack", "William", "Henry", "Leo", "Lucas", "Theodore", "Thomas",
+        "Charlie", "Max", "Hudson", "Harvey", "Oscar", "Archer", "Harrison", "Lachlan", "Cooper", "Ethan",
+        "Mason", "James", "Alexander", "Samuel", "Hunter", "Archie", "Xavier", "Sebastian", "Levi", "Logan",
+        "Beau", "Isaac", "Elijah", "Harry", "Angus", "Finn", "Flynn", "Edward", "Patrick", "Jude",
+        "George", "Benjamin", "Matthew", "Daniel", "Luke", "Caleb", "Ryan", "Connor", "Dylan", "Owen",
+        "Isla", "Amelia", "Charlotte", "Olivia", "Mia", "Ava", "Matilda", "Willow", "Harper", "Grace",
+        "Chloe", "Sophia", "Ella", "Evelyn", "Zoe", "Sienna", "Ruby", "Evie", "Ivy", "Hazel",
+        "Florence", "Freya", "Lily", "Scarlett", "Lucy", "Alice", "Georgia", "Aria", "Emily", "Sophie",
+        "Maddison", "Zara", "Hannah", "Audrey", "Layla", "Claire", "Isabella", "Piper", "Ayla", "Eden",
+        "Mackenzie", "Lola", "Poppy", "Imogen", "Phoebe", "Tessa", "Maya", "Savannah", "Brooke", "Jasmine"
+      ],
+      "Canada": [
+        "Noah", "Liam", "Jackson", "Lucas", "Logan", "Benjamin", "Jacob", "William", "Oliver", "James",
+        "Leo", "Owen", "Ethan", "Theodore", "Jack", "Nathan", "Thomas", "Henry", "Samuel", "Daniel",
+        "Matthew", "Gabriel", "Alexander", "Michael", "David", "Joseph", "Carter", "Luke", "Adam", "Caleb",
+        "Ryan", "Connor", "Aiden", "Dylan", "Wyatt", "Levi", "Sebastian", "Isaac", "Julian", "Maverick",
+        "Hudson", "Felix", "Simon", "Nolan", "Eli", "Arthur", "Charles", "Maxime", "Antoine", "Xavier",
+        "Olivia", "Emma", "Charlotte", "Amelia", "Sophia", "Chloe", "Ava", "Mia", "Sofia", "Hannah",
+        "Lily", "Zoey", "Emily", "Abigail", "Ella", "Grace", "Madison", "Evelyn", "Nora", "Mila",
+        "Avery", "Aria", "Scarlett", "Victoria", "Eleanor", "Hazel", "Alice", "Claire", "Leah", "Sarah",
+        "Elizabeth", "Audrey", "Maya", "Camille", "Florence", "Rosalie", "Juliette", "Beatrice", "Laurence", "Clara",
+        "Gabrielle", "Valerie", "Sophie", "Naomi", "Elena", "Isla", "Ruby", "Sadie", "Autumn", "Brooklyn"
+      ],
+      "New Zealand": [
+        "Oliver", "Noah", "Jack", "Leo", "George", "Charlie", "Lucas", "Theodore", "William", "Luca",
+        "Liam", "Archie", "Nikau", "Arthur", "Henry", "James", "Hunter", "Thomas", "Hudson", "Max",
+        "Elijah", "Mason", "Cooper", "Harrison", "Ethan", "Samuel", "Lachlan", "Toby", "Oscar", "Finn",
+        "Callum", "Hamish", "Ben", "Manaia", "Ari", "Kauri", "Rawiri", "Mikaere", "wiremu", "Tane",
+        "Rangi", "Aroha", "Koha", "Zane", "Braxton", "Blake", "Caleb", "Dylan", "Isaac", "Matthew",
+        "Isla", "Charlotte", "Amelia", "Olivia", "Ava", "Willow", "Lily", "Mia", "Hazel", "Mila",
+        "Freya", "Harper", "Grace", "Sophie", "Ella", "Ruby", "Evie", "Chloe", "Ivy", "Lucy",
+        "Poppy", "Zoe", "Sienna", "Matilda", "Florence", "Aria", "Maya", "Tui", "Maia", "Anahera",
+        "Kiri", "Moana", "Ngaire", "Wai", "Hana", "Pippa", "Georgia", "Tessa", "Imogen", "Claire",
+        "Emily", "Hannah", "Abigail", "Alice", "Sadie", "Lola", "Phoebe", "Paige", "Brianna", "Maddison"
+      ],
+      "USA": [
+        "Liam", "Noah", "Oliver", "James", "Elijah", "William", "Henry", "Lucas", "Benjamin", "Theodore",
+        "Mateo", "Levi", "Sebastian", "Daniel", "Jack", "Michael", "Alexander", "Owen", "Asher", "Samuel",
+        "Ethan", "Leo", "Jackson", "Mason", "Ezra", "John", "Hudson", "Luca", "Aiden", "Joseph",
+        "David", "Jacob", "Logan", "Luke", "Julian", "Gabriel", "Grayson", "Wyatt", "Matthew", "Maverick",
+        "Dylan", "Isaac", "Elias", "Anthony", "Thomas", "Jayden", "Carter", "Santiago", "Ezekiel", "Charles",
+        "Olivia", "Emma", "Charlotte", "Amelia", "Sophia", "Isabella", "Ava", "Mia", "Evelyn", "Luna",
+        "Harper", "Camila", "Sofia", "Scarlett", "Elizabeth", "Eleanor", "Emily", "Chloe", "Mila", "Violet",
+        "Penelope", "Gianna", "Aria", "Abigail", "Ella", "Avery", "Hazel", "Nora", "Layla", "Lily",
+        "Aurora", "Nova", "Ellie", "Madison", "Grace", "Isla", "Willow", "Zoe", "Riley", "Stella",
+        "Eliana", "Ivy", "Victoria", "Emilia", "Zoey", "Naomi", "Hannah", "Lucy", "Elena", "Lillian"
+      ],
+      "England": [
+        "Muhammad", "Noah", "Oliver", "George", "Leo", "Arthur", "Theo", "Harry", "Charlie", "Jack",
+        "Henry", "Oscar", "Jacob", "Alfie", "Freddie", "Archie", "Theodore", "Thomas", "Edward", "William",
+        "James", "Isaac", "Lucas", "Joshua", "Finley", "Max", "Ethan", "Sebastian", "Alexander", "Daniel",
+        "Samuel", "Toby", "Harrison", "Jude", "Louis", "Reuben", "Harvey", "Albie", "Teddy", "Rory",
+        "Adam", "Matthew", "Joseph", "Benjamin", "Dylan", "Riley", "Liam", "Callum", "Elliot", "Luke",
+        "Olivia", "Amelia", "Isla", "Ava", "Lily", "Ivy", "Freya", "Florence", "Isabella", "Mia",
+        "Sophia", "Grace", "Poppy", "Willow", "Evie", "Elsie", "Charlotte", "Sienna", "Emily", "Phoebe",
+        "Evelyn", "Daisy", "Rosie", "Millie", "Harper", "Matilda", "Maya", "Ella", "Chloe", "Alice",
+        "Ruby", "Hannah", "Jessica", "Lucy", "Eleanor", "Imogen", "Harriet", "Beatrice", "Lottie", "Mabel",
+        "Clara", "Esme", "Maisie", "Erin", "Martha", "Summer", "Molly", "Zara", "Georgia", "Holly"
+      ],
+      "Sweden": [
+        "William", "Liam", "Noah", "Hugo", "Oliver", "Lucas", "Elias", "Oscar", "Adam", "Alexander",
+        "Axel", "Leo", "Vincent", "Viktor", "Filip", "Arvid", "Nils", "Malte", "Erik", "Karl",
+        "Theo", "Emil", "August", "Ludvig", "Alfred", "Anton", "Isak", "Gabriel", "Melker", "Viggo",
+        "Leon", "Frans", "Albin", "Sam", "Gustav", "Johan", "Anders", "Henrik", "Jonas", "Marcus",
+        "Tobias", "Martin", "Stefan", "Niklas", "Mikael", "Jakob", "Simon", "Felix", "Hannes", "Olle",
+        "Alice", "Maja", "Vera", "Alma", "Selma", "Elsa", "Lilly", "Ella", "Astrid", "Wilma",
+        "Freja", "Olivia", "Ebba", "Saga", "Klara", "Agnes", "Signe", "Stella", "Alva", "Ines",
+        "Julia", "Mila", "Alicia", "Ester", "Ida", "Hanna", "Sara", "Emma", "Sofia", "Linnea",
+        "Tilda", "Moa", "Nora", "Lovisa", "Felicia", "Stina", "Ellen", "Märta", "Tyra", "Siri",
+        "Isabelle", "Emelie", "Johanna", "Karin", "Anna", "Malin", "Elin", "Frida", "Helena", "Rebecka"
+      ]
+    };
+
+    function assignRandomNameForCountry() {
+      const country = document.getElementById("uCountry").value;
+      const list = COUNTRY_NAMES[country] || COUNTRY_NAMES["Australia"];
+      const randomName = list[Math.floor(Math.random() * list.length)];
+      // Capitalize first letter safely
+      const formatted = randomName.charAt(0).toUpperCase() + randomName.slice(1);
+      document.getElementById("uName").value = formatted;
+    }
+
+    function initRandomIdentity() {
+      const countries = Object.keys(COUNTRY_NAMES);
+      const randomCountry = countries[Math.floor(Math.random() * countries.length)];
+      document.getElementById("uCountry").value = randomCountry;
+      assignRandomNameForCountry();
+    }
+
     // Exact folder structure & 38 clips from the guide
     const STRUCTURE = [
       { group: "GROUP A · HIKAKA", folder: "01_Hi_only",       word: "Hi",      style: "Normal",      count: 2, bn: 'শুধু "Hi" (হাই) স্পষ্টভাবে ১ বার বলুন।' },
@@ -533,10 +720,13 @@
       return `${n},${a},${g},${c}.zip`;
     }
 
-    function updateZipPreview() {
-      const name = getZipFilename();
-      document.getElementById("zipPreview").textContent = `ZIP: ${name}`;
-      document.getElementById("finalZipName").textContent = `ZIP File: ${name}`;
+    function updateSummary() {
+      document.getElementById("sumName").textContent = document.getElementById("uName").value.trim() || "-";
+      document.getElementById("sumCountry").textContent = document.getElementById("uCountry").value || "-";
+      const age = document.getElementById("uAge").value.trim();
+      const gender = document.getElementById("uGender").value;
+      document.getElementById("sumMeta").textContent = `${age} · ${gender}`;
+      document.getElementById("sumWa").textContent = document.getElementById("uWhatsapp").value.trim() || "-";
     }
 
     function showStep(step) {
@@ -544,7 +734,7 @@
         document.getElementById(id).classList.toggle("hidden", i + 1 !== step);
       });
       if (step === 2) renderCurrentClip();
-      if (step === 3) updateZipPreview();
+      if (step === 3) updateSummary();
     }
 
     function goToStudio() {
@@ -552,8 +742,9 @@
       const a = document.getElementById("uAge").value.trim();
       const g = document.getElementById("uGender").value.trim();
       const c = document.getElementById("uCountry").value.trim();
-      if (!n || !a || !g || !c) {
-        alert("Please fill in Name, Age, Gender, and Country first.");
+      const w = document.getElementById("uWhatsapp").value.trim();
+      if (!n || !a || !g || !c || !w) {
+        alert("Please fill in Full Name, Age, Gender, Country, and WhatsApp Number first.");
         return;
       }
       showStep(2);
@@ -757,10 +948,7 @@
       }
     }
 
-    async function generateAndDownloadZip() {
-      const status = document.getElementById("zipStatus");
-      status.textContent = "Packaging 10 folders & 38 WAV files...";
-
+    async function buildZipBlob() {
       const zip = new JSZip();
       STRUCTURE.forEach(item => {
         const folder = zip.folder(item.folder);
@@ -771,8 +959,82 @@
           }
         }
       });
+      return await zip.generateAsync({ type: "blob" });
+    }
 
-      const blob = await zip.generateAsync({ type: "blob" });
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function setUploadProgress(stepText, pct, badgeText, badgeClass) {
+      document.getElementById("uploadStepText").textContent = stepText;
+      document.getElementById("uploadPercentText").textContent = pct + "%";
+      document.getElementById("uploadProgFill").style.width = pct + "%";
+      const badge = document.getElementById("uploadStatusBadge");
+      badge.textContent = badgeText;
+      badge.className = "status-badge " + badgeClass;
+    }
+
+    async function uploadAndSaveZip() {
+      const btn = document.getElementById("uploadDriveBtn");
+      const area = document.getElementById("uploadProgressArea");
+      const spinner = document.getElementById("uploadSpinner");
+
+      btn.disabled = true;
+      area.classList.remove("hidden");
+      spinner.classList.remove("hidden");
+
+      try {
+        setUploadProgress("Packaging 38 WAV files...", 25, "Creating ZIP archive", "status-loading");
+        const blob = await buildZipBlob();
+        const fileName = getZipFilename();
+
+        setUploadProgress("Encoding audio package...", 50, "Preparing upload", "status-loading");
+        const base64Data = await blobToBase64(blob);
+
+        setUploadProgress("Uploading to Google Drive...", 75, "Uploading securely...", "status-loading");
+        const payload = {
+          fullName: document.getElementById("uName").value.trim(),
+          age: document.getElementById("uAge").value.trim(),
+          gender: document.getElementById("uGender").value,
+          country: document.getElementById("uCountry").value,
+          whatsapp: document.getElementById("uWhatsapp").value.trim(),
+          fileName: fileName,
+          mimeType: "application/zip",
+          fileData: base64Data
+        };
+
+        const response = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+        spinner.classList.add("hidden");
+
+        if (result.status === "success") {
+          setUploadProgress("Complete!", 100, "Submitted Successfully ✓", "status-success");
+          btn.textContent = "✓ Submitted Successfully";
+        } else {
+          setUploadProgress("Upload failed", 0, "Error: " + result.message, "status-error");
+          btn.disabled = false;
+        }
+      } catch (err) {
+        spinner.classList.add("hidden");
+        setUploadProgress("Network error", 0, "Upload failed. Please retry.", "status-error");
+        btn.disabled = false;
+        console.error(err);
+      }
+    }
+
+    async function generateAndDownloadZip() {
+      const blob = await buildZipBlob();
       const filename = getZipFilename();
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -780,11 +1042,10 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-
-      status.textContent = `Downloaded: ${filename}`;
     }
 
-    updateZipPreview();
+    // Initialize random country + random unique name on every visit
+    initRandomIdentity();
   </script>
 </body>
 </html>
