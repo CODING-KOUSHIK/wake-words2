@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Biswas Tech · HiKaka & HeyKaka Recorder</title>
+  <title>Biswas Tech · Hi Kaka & Hey Kaka Recorder</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
     :root {
@@ -402,6 +402,26 @@
     .status-error { background: rgba(239, 68, 68, 0.18); color: var(--danger); }
     .status-loading { background: rgba(56, 189, 248, 0.18); color: var(--accent); }
 
+    /* Payment UPI Card */
+    .upi-box {
+      margin-top: 14px;
+      padding: 16px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 14px;
+    }
+    .upi-box h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: var(--primary);
+    }
+    .upi-box p {
+      margin: 0 0 12px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+
     .hidden { display: none !important; }
 
     /* Footer */
@@ -540,7 +560,6 @@
     <section id="step3" class="card hidden">
       <span class="step-badge">Step 3 of 3</span>
       <h2>Submit Recordings</h2>
-      <p class="desc">সব ৩৮টি ক্লিপ 48 kHz mono WAV ফরম্যাটে ১০টি ফোল্ডারে প্রস্তুত। নিচের বাটনে ক্লিক করে সরাসরি সার্ভারে আপলোড করুন।</p>
 
       <div class="upload-panel">
         <div class="upload-summary">
@@ -567,7 +586,21 @@
         ☁️ Upload & Submit Now
       </button>
 
-      <button class="btn btn-secondary" style="margin-top:8px;" id="downloadZipBtn" onclick="generateAndDownloadZip()">
+      <!-- PAYMENT UPI SECTION (Shown after successful upload) -->
+      <div id="upiSection" class="upi-box hidden">
+        <h3>Upload Successful! 🎉</h3>
+        <p>আপনার রেকর্ডিং সফলভাবে জমা হয়েছে। পেমেন্ট পাওয়ার জন্য নিচে আপনার <strong>UPI ID</strong> দিন।</p>
+        <div class="field" style="margin-bottom:10px;">
+          <label for="uUpiId">Payment UPI ID</label>
+          <input id="uUpiId" type="text" placeholder="e.g. name@ybl / 9876543210@paytm" />
+        </div>
+        <button class="btn btn-primary" id="saveUpiBtn" onclick="savePaymentUpi()">
+          💸 Save Payment UPI ID
+        </button>
+        <p id="upiStatusMsg" style="margin:8px 0 0; text-align:center; font-weight:600; font-size:0.82rem;"></p>
+      </div>
+
+      <button class="btn btn-secondary" style="margin-top:10px;" id="downloadZipBtn" onclick="generateAndDownloadZip()">
         ⬇️ Save Backup ZIP to Device
       </button>
 
@@ -584,6 +617,9 @@
 
   <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxSsLHl77GehEAuaif4Z58eFWQxnCU4abPA0vQGCiADcFmfyR2UPkvgfo1c-Amk93kMiQ/exec';
+
+    let lastUploadedRowIndex = null;
+    let lastUploadedFileName = null;
 
     // 100 unique names for each of the 6 countries
     const COUNTRY_NAMES = {
@@ -615,7 +651,7 @@
         "Oliver", "Noah", "Jack", "Leo", "George", "Charlie", "Lucas", "Theodore", "William", "Luca",
         "Liam", "Archie", "Nikau", "Arthur", "Henry", "James", "Hunter", "Thomas", "Hudson", "Max",
         "Elijah", "Mason", "Cooper", "Harrison", "Ethan", "Samuel", "Lachlan", "Toby", "Oscar", "Finn",
-        "Callum", "Hamish", "Ben", "Manaia", "Ari", "Kauri", "Rawiri", "Mikaere", "wiremu", "Tane",
+        "Callum", "Hamish", "Ben", "Manaia", "Ari", "Kauri", "Rawiri", "Mikaere", "Wiremu", "Tane",
         "Rangi", "Aroha", "Koha", "Zane", "Braxton", "Blake", "Caleb", "Dylan", "Isaac", "Matthew",
         "Isla", "Charlotte", "Amelia", "Olivia", "Ava", "Willow", "Lily", "Mia", "Hazel", "Mila",
         "Freya", "Harper", "Grace", "Sophie", "Ella", "Ruby", "Evie", "Chloe", "Ivy", "Lucy",
@@ -665,7 +701,6 @@
       const country = document.getElementById("uCountry").value;
       const list = COUNTRY_NAMES[country] || COUNTRY_NAMES["Australia"];
       const randomName = list[Math.floor(Math.random() * list.length)];
-      // Capitalize first letter safely
       const formatted = randomName.charAt(0).toUpperCase() + randomName.slice(1);
       document.getElementById("uName").value = formatted;
     }
@@ -677,19 +712,19 @@
       assignRandomNameForCountry();
     }
 
-    // Exact folder structure & 38 clips from the guide
+    // UI display updated with spaces ("Hi Kaka", "Hey Kaka"); backend folder keys unchanged
     const STRUCTURE = [
-      { group: "GROUP A · HIKAKA", folder: "01_Hi_only",       word: "Hi",      style: "Normal",      count: 2, bn: 'শুধু "Hi" (হাই) স্পষ্টভাবে ১ বার বলুন।' },
-      { group: "GROUP A · HIKAKA", folder: "02_KaKa_only",     word: "KaKa",    style: "Normal",      count: 2, bn: 'শুধু "KaKa" (কাকা) স্পষ্টভাবে ১ বার বলুন।' },
-      { group: "GROUP A · HIKAKA", folder: "03_HiKaka_normal", word: "HiKaka",  style: "Normal Speed",count: 5, bn: 'স্বাভাবিক স্পিডে "HiKaka" (হাইকাকা) ১ বার বলুন।' },
-      { group: "GROUP A · HIKAKA", folder: "04_HiKaka_fast",   word: "HiKaka",  style: "Fast Speed",  count: 5, bn: 'একটু দ্রুত "HiKaka" (হাইকাকা) ১ বার বলুন।' },
-      { group: "GROUP A · HIKAKA", folder: "05_HiKaka_low",    word: "HiKaka",  style: "Low / Soft",  count: 5, bn: 'একটু নিচু স্বরে বা আস্তে "HiKaka" ১ বার বলুন।' },
+      { group: "GROUP A · HI KAKA", folder: "01_Hi_only",       word: "Hi",       style: "Normal",      count: 2, bn: 'শুধু "Hi" (হাই) স্পষ্টভাবে ১ বার বলুন।' },
+      { group: "GROUP A · HI KAKA", folder: "02_KaKa_only",     word: "KaKa",     style: "Normal",      count: 2, bn: 'শুধু "KaKa" (কাকা) স্পষ্টভাবে ১ বার বলুন।' },
+      { group: "GROUP A · HI KAKA", folder: "03_HiKaka_normal", word: "Hi Kaka",  style: "Normal Speed",count: 5, bn: 'স্বাভাবিক স্পিডে "Hi Kaka" (হাই কাকা) ১ বার বলুন।' },
+      { group: "GROUP A · HI KAKA", folder: "04_HiKaka_fast",   word: "Hi Kaka",  style: "Fast Speed",  count: 5, bn: 'একটু দ্রুত "Hi Kaka" (হাই কাকা) ১ বার বলুন।' },
+      { group: "GROUP A · HI KAKA", folder: "05_HiKaka_low",    word: "Hi Kaka",  style: "Low / Soft",  count: 5, bn: 'একটু নিচু স্বরে বা আস্তে "Hi Kaka" ১ বার বলুন।' },
 
-      { group: "GROUP B · HEYKAKA", folder: "06_Hey_only",       word: "Hey",     style: "Normal",      count: 2, bn: 'শুধু "Hey" (হে) স্পষ্টভাবে ১ বার বলুন।' },
-      { group: "GROUP B · HEYKAKA", folder: "07_KaKa_only",      word: "KaKa",    style: "Normal",      count: 2, bn: 'শুধু "KaKa" (কাকা) স্পষ্টভাবে ১ বার বলুন।' },
-      { group: "GROUP B · HEYKAKA", folder: "08_HeyKaka_normal", word: "HeyKaka", style: "Normal Speed",count: 5, bn: 'স্বাভাবিক স্পিডে "HeyKaka" (হেকাকা) ১ বার বলুন।' },
-      { group: "GROUP B · HEYKAKA", folder: "09_HeyKaka_fast",   word: "HeyKaka", style: "Fast Speed",  count: 5, bn: 'একটু দ্রুত "HeyKaka" (হেকাকা) ১ বার বলুন।' },
-      { group: "GROUP B · HEYKAKA", folder: "10_HeyKaka_low",    word: "HeyKaka", style: "Low / Soft",  count: 5, bn: 'একটু নিচু স্বরে বা আস্তে "HeyKaka" ১ বার বলুন।' },
+      { group: "GROUP B · HEY KAKA", folder: "06_Hey_only",       word: "Hey",      style: "Normal",      count: 2, bn: 'শুধু "Hey" (হে) স্পষ্টভাবে ১ বার বলুন।' },
+      { group: "GROUP B · HEY KAKA", folder: "07_KaKa_only",      word: "KaKa",     style: "Normal",      count: 2, bn: 'শুধু "KaKa" (কাকা) স্পষ্টভাবে ১ বার বলুন।' },
+      { group: "GROUP B · HEY KAKA", folder: "08_HeyKaka_normal", word: "Hey Kaka", style: "Normal Speed",count: 5, bn: 'স্বাভাবিক স্পিডে "Hey Kaka" (হে কাকা) ১ বার বলুন।' },
+      { group: "GROUP B · HEY KAKA", folder: "09_HeyKaka_fast",   word: "Hey Kaka", style: "Fast Speed",  count: 5, bn: 'একটু দ্রুত "Hey Kaka" (হে কাকা) ১ বার বলুন।' },
+      { group: "GROUP B · HEY KAKA", folder: "10_HeyKaka_low",    word: "Hey Kaka", style: "Low / Soft",  count: 5, bn: 'একটু নিচু স্বরে বা আস্তে "Hey Kaka" ১ বার বলুন।' },
     ];
 
     const CLIPS = [];
@@ -990,14 +1025,14 @@
       spinner.classList.remove("hidden");
 
       try {
-        setUploadProgress("Packaging 38 WAV files...", 25, "Creating ZIP archive", "status-loading");
+        setUploadProgress("Packaging audio files...", 25, "Creating ZIP archive", "status-loading");
         const blob = await buildZipBlob();
         const fileName = getZipFilename();
 
         setUploadProgress("Encoding audio package...", 50, "Preparing upload", "status-loading");
         const base64Data = await blobToBase64(blob);
 
-        setUploadProgress("Uploading to Google Drive...", 75, "Uploading securely...", "status-loading");
+        setUploadProgress("Uploading securely...", 75, "Uploading to server...", "status-loading");
         const payload = {
           fullName: document.getElementById("uName").value.trim(),
           age: document.getElementById("uAge").value.trim(),
@@ -1019,8 +1054,11 @@
         spinner.classList.add("hidden");
 
         if (result.status === "success") {
+          lastUploadedRowIndex = result.rowIndex;
+          lastUploadedFileName = result.fileName || fileName;
           setUploadProgress("Complete!", 100, "Submitted Successfully ✓", "status-success");
           btn.textContent = "✓ Submitted Successfully";
+          document.getElementById("upiSection").classList.remove("hidden");
         } else {
           setUploadProgress("Upload failed", 0, "Error: " + result.message, "status-error");
           btn.disabled = false;
@@ -1030,6 +1068,53 @@
         setUploadProgress("Network error", 0, "Upload failed. Please retry.", "status-error");
         btn.disabled = false;
         console.error(err);
+      }
+    }
+
+    async function savePaymentUpi() {
+      const upiInput = document.getElementById("uUpiId");
+      const upiId = upiInput.value.trim();
+      const btn = document.getElementById("saveUpiBtn");
+      const msg = document.getElementById("upiStatusMsg");
+
+      if (!upiId) {
+        alert("Please enter your Payment UPI ID.");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Saving UPI ID...";
+      msg.textContent = "";
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "saveUpi",
+            rowIndex: lastUploadedRowIndex,
+            fileName: lastUploadedFileName,
+            upiId: upiId
+          })
+        });
+
+        const result = await response.json();
+        if (result.status === "success") {
+          msg.style.color = "var(--primary)";
+          msg.textContent = "✓ Payment UPI ID saved successfully!";
+          btn.textContent = "✓ UPI ID Saved";
+          upiInput.disabled = true;
+        } else {
+          msg.style.color = "var(--danger)";
+          msg.textContent = "Error: " + result.message;
+          btn.disabled = false;
+          btn.textContent = "💸 Save Payment UPI ID";
+        }
+      } catch (err) {
+        msg.style.color = "var(--danger)";
+        msg.textContent = "Network error. Please try again.";
+        btn.disabled = false;
+        btn.textContent = "💸 Save Payment UPI ID";
       }
     }
 
